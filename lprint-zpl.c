@@ -500,32 +500,9 @@ lprint_zpl_rendpage(
 
   lprint_zpl_rwriteline(job, options, device, options->header.cupsHeight, NULL);
 
-  papplDevicePrintf(device, "^XA\n^POI\n^PW%u\n^LH0,0\n^LT%d\n", options->header.cupsWidth, options->media.top_offset * options->printer_resolution[1] / 2540);
-
-  if (options->media.type[0] && strcmp(options->media.type, "labels"))
-  {
-    // Continuous media, so always set tracking to continuous...
-    options->media.tracking = PAPPL_MEDIA_TRACKING_CONTINUOUS;
-  }
-
-  if (options->media.tracking)
-  {
-    if (options->media.tracking == PAPPL_MEDIA_TRACKING_CONTINUOUS)
-      papplDevicePrintf(device, "^LL%u\n^MNN\n", options->header.cupsHeight);
-    else if (options->media.tracking == PAPPL_MEDIA_TRACKING_WEB)
-      papplDevicePuts(device, "^MNY\n");
-    else
-      papplDevicePuts(device, "^MNM\n");
-  }
-
-  if (strstr(papplPrinterGetDriverName(papplJobGetPrinter(job)), "-tt"))
-    papplDevicePuts(device, "^MTT\n");	// Thermal transfer
-  else
-    papplDevicePuts(device, "^MTD\n");	// Direct thermal
-
-  papplDevicePrintf(device, "^PQ1, 0, 0, N\n");
-  papplDevicePuts(device, "^FO0,0^XGR:LPRINT.GRF,1,1^FS\n^XZ\n");
-  papplDevicePuts(device, "^XA\n^IDR:LPRINT.GRF^FS\n^XZ\n");
+  // End the inline ^GFA graphic field and the label format started in
+  // lprint_zpl_rstartpage()...
+  papplDevicePuts(device, "^FS\n^XZ\n");
 
   if (options->finishings & PAPPL_FINISHINGS_TRIM)
     papplDevicePuts(device, "^CN1\n");
@@ -646,13 +623,6 @@ lprint_zpl_rstartpage(
   if (!lprintDitherAlloc(&zpl->dither, job, options, CUPS_CSPACE_K, out_gamma))
     return (false);
 
-  // print-speed
-  if ((ips = options->print_speed / 2540) > 0)
-    papplDevicePrintf(device, "^PR%d,%d,%d\n", ips, ips, ips);
-
-  // Download bitmap...
-  papplDevicePrintf(device, "~DGR:LPRINT.GRF,%u,%u,\n", zpl->dither.in_height * zpl->dither.out_width, zpl->dither.out_width);
-
   // Allocate memory for writing the bitmap...
   zpl->comp_buffer     = malloc(2 * zpl->dither.out_width + 1);
   zpl->last_buffer     = malloc(zpl->dither.out_width);
@@ -663,6 +633,42 @@ lprint_zpl_rstartpage(
     papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Unable to allocate compression buffers.");
     return (false);
   }
+
+  // Start the label format.  The page bitmap is sent inline with ^GFA rather
+  // than downloaded to printer RAM with ~DGR: and recalled with ^XGR:, since
+  // printers with small RAM (e.g. 128k) cannot hold a full 4x6 bitmap and
+  // misprint or hang...
+  papplDevicePrintf(device, "^XA\n^POI\n^PW%u\n^LH0,0\n^LT%d\n", options->header.cupsWidth, options->media.top_offset * options->printer_resolution[1] / 2540);
+
+  if (options->media.type[0] && strcmp(options->media.type, "labels"))
+  {
+    // Continuous media, so always set tracking to continuous...
+    options->media.tracking = PAPPL_MEDIA_TRACKING_CONTINUOUS;
+  }
+
+  if (options->media.tracking)
+  {
+    if (options->media.tracking == PAPPL_MEDIA_TRACKING_CONTINUOUS)
+      papplDevicePrintf(device, "^LL%u\n^MNN\n", options->header.cupsHeight);
+    else if (options->media.tracking == PAPPL_MEDIA_TRACKING_WEB)
+      papplDevicePuts(device, "^MNY\n");
+    else
+      papplDevicePuts(device, "^MNM\n");
+  }
+
+  if (strstr(papplPrinterGetDriverName(papplJobGetPrinter(job)), "-tt"))
+    papplDevicePuts(device, "^MTT\n");	// Thermal transfer
+  else
+    papplDevicePuts(device, "^MTD\n");	// Direct thermal
+
+  // print-speed
+  if ((ips = options->print_speed / 2540) > 0)
+    papplDevicePrintf(device, "^PR%d,%d,%d\n", ips, ips, ips);
+
+  papplDevicePrintf(device, "^PQ1, 0, 0, N\n");
+
+  // Inline bitmap: ^GFA,<total bytes>,<total bytes>,<bytes per row>,<data>
+  papplDevicePrintf(device, "^FO0,0^GFA,%u,%u,%u,", zpl->dither.in_height * zpl->dither.out_width, zpl->dither.in_height * zpl->dither.out_width, zpl->dither.out_width);
 
   return (true);
 }
