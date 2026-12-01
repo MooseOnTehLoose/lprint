@@ -239,7 +239,11 @@ driver_cb(
   data->kind = PAPPL_KIND_LABEL;
 
   // Color values...
-  data->color_supported = PAPPL_COLOR_MODE_AUTO | PAPPL_COLOR_MODE_MONOCHROME | PAPPL_COLOR_MODE_BI_LEVEL;
+  // 'color' is accepted (and printed as grayscale) because some clients,
+  // e.g. Chrome, send print-color-mode=color even to monochrome printers,
+  // and PAPPL rejects unsupported values on Validate-Job, which makes CUPS
+  // cancel the job...
+  data->color_supported = PAPPL_COLOR_MODE_AUTO | PAPPL_COLOR_MODE_MONOCHROME | PAPPL_COLOR_MODE_BI_LEVEL | PAPPL_COLOR_MODE_COLOR;
   data->color_default   = PAPPL_COLOR_MODE_MONOCHROME;
   data->raster_types    = PAPPL_PWG_RASTER_TYPE_BLACK_1 | PAPPL_PWG_RASTER_TYPE_BLACK_8 | PAPPL_PWG_RASTER_TYPE_SGRAY_8;
 

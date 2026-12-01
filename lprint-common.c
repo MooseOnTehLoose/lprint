@@ -246,6 +246,21 @@ lprintDitherLine(
 	  }
 	  break;
 
+      case 24 : // RGB, convert to luminance then to black
+	  for (line += 3 * dither->in_left; count > 0; count --, next ++, line += 3)
+	  {
+	    unsigned gray = (31 * line[0] + 61 * line[1] + 8 * line[2]) / 100;
+					// Luminance (white = 255)
+
+	    if (gray < LPRINT_WHITE)
+	      *next = 255;
+	    else if (gray > LPRINT_BLACK)
+	      *next = 0;
+	    else
+	      *next = (unsigned char)(255 - gray);
+	  }
+	  break;
+
       default : // Something else...
 	  return (false);
     }
