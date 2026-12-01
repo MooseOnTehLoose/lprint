@@ -93,4 +93,5 @@ To print from CUPS applications, add a driverless queue (no sudo needed if
 you are in the lpadmin group):
 
   lpadmin -p ${PRINTER}_LPrint -E -v ipp://localhost:8000/ipp/print/$PRINTER -m everywhere
+  lpadmin -p ${PRINTER}_LPrint -o print-scaling-default=fit
 EOF

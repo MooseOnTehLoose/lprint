@@ -27,6 +27,11 @@ The change
 stored on the printer. A typical shipping label is about 27 KB on the wire.
 This is standard ZPL II and should also work on genuine Zebra printers.
 
+A second change makes LPrint accept `print-color-mode=color` and print such
+jobs in grayscale. Chrome requests color even for black-and-white printers,
+and stock LPrint rejects that during CUPS's Validate-Job check, so CUPS
+cancels the job without printing anything.
+
 
 Installing
 ----------
