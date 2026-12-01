@@ -3,9 +3,10 @@
 # Build and install this LPrint fork as a system service, then add a
 # Westinghouse WHTP203e (or other small-RAM ZPL printer) to it.
 #
-# Usage: sudo scripts/install-whtp203e.sh [DEVICE-URI]
+# Usage: sudo scripts/install-whtp203e.sh DEVICE-URI
 #
-#   DEVICE-URI  defaults to $WHTP203E_DEVICE, else socket://192.168.1.8:9100
+#   DEVICE-URI  the printer's device URI, e.g. socket://PRINTER-IP:9100
+#               (or set $WHTP203E_DEVICE)
 #
 # Environment:
 #   WHTP203E_NAME    LPrint printer name (default WHTP203e)
@@ -17,13 +18,18 @@
 
 set -eu
 
+DEVICE="${1:-${WHTP203E_DEVICE:-}}"
+if [ -z "$DEVICE" ]; then
+    echo "Usage: sudo $0 DEVICE-URI   (e.g. socket://PRINTER-IP:9100)" >&2
+    exit 1
+fi
+
 if [ "$(id -u)" != 0 ]; then
     echo "Run this with sudo: sudo $0 $*" >&2
     exit 1
 fi
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-DEVICE="${1:-${WHTP203E_DEVICE:-socket://192.168.1.8:9100}}"
 PRINTER="${WHTP203E_NAME:-WHTP203e}"
 DRIVER="${WHTP203E_DRIVER:-zpl_4inch-203dpi-dt}"
 PREFIX="${PREFIX:-/usr/local}"
