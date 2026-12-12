@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Label Print</string>
+    <string name="printer_name">Label printer</string>
+    <string name="printer_not_configured">Open Label Print and set the printer address</string>
+    <string name="printer_unreachable">Not reachable at %1$s. Is the phone on the same network?</string>
+
+    <string name="intro">Prints to a ZPL or TSPL label printer (such as the Phomemo D530 Pro or the Westinghouse WHTP203e) over the network. Choose \"Label printer\" in any app\'s Print menu, or share a PDF or image to this app.</string>
+    <string name="section_printer">Printer</string>
+    <string name="section_label">Labels</string>
+    <string name="section_actions">Print</string>
+    <string name="model">Printer model</string>
+    <string name="host_hint">Printer IP address or name, e.g. 192.168.1.126</string>
+    <string name="port_hint">Port (usually 9100)</string>
+    <string name="darkness">Darkness: %1$d%%</string>
+    <string name="speed">Print speed (slower gives smoother grays)</string>
+    <string name="speed_default">Printer\'s default</string>
+    <string name="speed_ips">%1$d in/s</string>
+    <string name="trim">Trim white margins and enlarge to fit the label</string>
+    <string name="auto_rotate">Turn landscape pages sideways to fit</string>
+    <string name="rotate180_zpl">Print upside down (^POI, as LPrint does for ZPL)</string>
+    <string name="rotate180_tspl">Print upside down (DIRECTION 180)</string>
+    <string name="check">Check printer</string>
+    <string name="test_label">Print a test label</string>
+    <string name="pick_file">Print a PDF or image…</string>
+    <string name="print_settings">Turn on the print service</string>
+    <string name="print_shared">Print it</string>
+</resources>
