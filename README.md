@@ -7,9 +7,6 @@ likely other ZPL-compatible printers with little memory. It seems to share
 hardware and firmware with the Arkscan 2054A (both report command set
 `CEZD`). Everything below the next heading is the upstream LPrint README.
 
-To print from an Android phone without a computer, see
-[android/README.md](android/README.md).
-
 
 Why this fork exists
 --------------------
